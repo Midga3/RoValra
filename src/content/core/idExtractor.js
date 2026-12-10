@@ -4,7 +4,7 @@ export function getPlaceIdFromUrl(url = window.location.href) {
         const urlObj = new URL(url, window.location.origin);
 
         const queryPlaceId = urlObj.searchParams.get('PlaceId');
-        if (queryPlaceId) {
+        if (queryPlaceId && /^\d+$/.test(queryPlaceId)) {
             return queryPlaceId;
         }
 
@@ -50,6 +50,19 @@ export function getUniverseIdFromUrl(url = window.location.href) {
         ).searchParams.get('universeId');
 
         return /^\d+$/.test(universeId || '') ? universeId : null;
+    } catch (e) {
+        console.warn('RoValra: URL parsing failed', e);
+        return null;
+    }
+}
+
+export function getCreatorHubUniverseIdFromUrl(url = window.location.href) {
+    try {
+        return (
+            new URL(url, window.location.origin).pathname.match(
+                /\/dashboard\/creations\/experiences\/(\d+)/i,
+            )?.[1] || null
+        );
     } catch (e) {
         console.warn('RoValra: URL parsing failed', e);
         return null;
@@ -181,4 +194,23 @@ export function getGroupIdFromUrl(url = window.location.href) {
     }
 
     return null;
+}
+
+export function getCatalogItemFromUrl(url = window.location.href) {
+    try {
+        const match = new URL(url, window.location.origin).pathname.match(
+            /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(catalog|bundles|hidden-catalog|hidden-bundles)\/(\d+)/i,
+        );
+        if (!match) return null;
+
+        const section = match[1].toLowerCase();
+        return {
+            id: match[2],
+            itemType: section.endsWith('bundles') ? 'Bundle' : 'Asset',
+            isHidden: section.startsWith('hidden-'),
+        };
+    } catch (e) {
+        console.warn('RoValra: URL parsing failed', e);
+        return null;
+    }
 }
